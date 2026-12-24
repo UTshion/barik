@@ -1,7 +1,13 @@
 import SwiftUI
 
 struct SpacesWidget: View {
+    @EnvironmentObject var configProvider: ConfigProvider
     @State private var viewModel = SpacesViewModel()
+
+    private var showProfileBadge: Bool {
+        configProvider.config["window"]?.dictionaryValue?["show-profile-badge"]?
+            .boolValue ?? false
+    }
 
     @ObservedObject var configManager = ConfigManager.shared
     var foregroundHeight: CGFloat { configManager.config.experimental.foreground.resolveHeight() }
@@ -75,6 +81,23 @@ struct SpacesWidget: View {
         .environment(viewModel)
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
+        .onChange(of: viewModel.spaces) { _, spaces in
+            guard showProfileBadge else { return }
+            Task { await VivaldiProfiles.shared.refresh(for: spaces) }
+        }
+        .task(id: showProfileBadge) {
+            guard showProfileBadge else {
+                VivaldiProfiles.shared.clear()
+                return
+            }
+            // A new window's toolbar takes a moment to load, and the profile
+            // can be renamed without any change to the spaces.
+            while !Task.isCancelled {
+                let isComplete = await VivaldiProfiles.shared.refresh(
+                    for: viewModel.spaces)
+                try? await Task.sleep(for: .seconds(isComplete ? 10 : 2))
+            }
+        }
     }
 
     @ViewBuilder
@@ -213,6 +236,7 @@ private struct WindowDragGhost: View {
             }
         }
         .frame(width: size, height: size)
+        .modifier(ProfileBadgeModifier(windowId: window.id, iconSize: size))
         .scaleEffect(1.15)
         .shadow(color: .iconShadow, radius: 4)
     }
@@ -334,6 +358,7 @@ private struct WindowView: View {
                         .frame(width: size, height: size)
                 }
             }
+            .modifier(ProfileBadgeModifier(windowId: window.id, iconSize: size))
             .opacity(spaceIsFocused && !window.isFocused ? 0.5 : 1)
             .transition(.blurReplace)
 

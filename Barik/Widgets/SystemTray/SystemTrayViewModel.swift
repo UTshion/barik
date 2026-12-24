@@ -221,7 +221,7 @@ final class SystemTrayViewModel {
 }
 
 nonisolated extension AXUIElement {
-    fileprivate func attribute<T>(_ name: String) -> T? {
+    func attribute<T>(_ name: String) -> T? {
         var value: CFTypeRef?
         guard
             AXUIElementCopyAttributeValue(self, name as CFString, &value)
