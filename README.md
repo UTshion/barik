@@ -92,6 +92,7 @@ displayed = [ # widgets on menu bar
 space.show-key = true        # show space number (or character, if you use AeroSpace)
 window.show-title = true
 window.title.max-length = 50
+window.show-profile-badge = false # tell Vivaldi profiles apart with a badge on the icon (needs the Accessibility permission)
 
 # A list of applications that will always be displayed by application name.
 # Other applications will show the window title if there is more than one window.
