@@ -14,11 +14,11 @@ final class FullscreenMonitor {
     var onChange: ((Set<String>) -> Void)?
 
     private(set) var fullscreenKeys: Set<String> = []
-    private var pollTimer: Timer?
+    private var tickerToken: UUID?
     private var observers: [any NSObjectProtocol] = []
 
     func start() {
-        guard pollTimer == nil else { return }
+        guard tickerToken == nil else { return }
 
         let center = NSWorkspace.shared.notificationCenter
         for name in [
@@ -32,16 +32,17 @@ final class FullscreenMonitor {
                 })
         }
 
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) {
-            [weak self] _ in
-            MainActor.assumeIsolated { self?.update() }
+        // Every 0.5 s.
+        tickerToken = WindowListTicker.shared.add(everyNthTick: 2) {
+            [weak self] windows in
+            self?.update(windows: windows)
         }
         update()
     }
 
     func stop() {
-        pollTimer?.invalidate()
-        pollTimer = nil
+        if let tickerToken { WindowListTicker.shared.remove(tickerToken) }
+        tickerToken = nil
         let center = NSWorkspace.shared.notificationCenter
         observers.forEach { center.removeObserver($0) }
         observers.removeAll()
@@ -60,7 +61,11 @@ final class FullscreenMonitor {
     }
 
     func update() {
-        let keys = Self.displaysWithFullscreenWindow()
+        update(windows: WindowListTicker.onScreenWindows() ?? [])
+    }
+
+    private func update(windows: WindowListTicker.WindowInfo) {
+        let keys = Self.displaysWithFullscreenWindow(in: windows)
         guard keys != fullscreenKeys || !keys.isEmpty else { return }
         fullscreenKeys = keys
         onChange?(keys)
@@ -79,13 +84,9 @@ final class FullscreenMonitor {
     ///
     /// Only owner, PID, layer, alpha and bounds are read, which needs no
     /// Screen Recording permission.
-    private static func displaysWithFullscreenWindow() -> Set<String> {
-        guard
-            let windows = CGWindowListCopyWindowInfo(
-                [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-                as? [[String: Any]]
-        else { return [] }
-
+    private static func displaysWithFullscreenWindow(
+        in windows: WindowListTicker.WindowInfo
+    ) -> Set<String> {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         let normalLevel = Int(CGWindowLevelForKey(.normalWindow))
         let menuLevel = Int(CGWindowLevelForKey(.mainMenuWindow))

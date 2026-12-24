@@ -27,6 +27,19 @@ nonisolated protocol SpacesProvider: Sendable {
     @concurrent func swapSpaces(_ first: AnySpace, _ second: AnySpace) async
     /// Moves a single window to another space without following it.
     @concurrent func moveWindow(windowId: String, toSpaceId: String) async
+    /// Yields whenever the window manager reports a change, starting with one
+    /// element once connected. `nil` if the backend can't report changes; the
+    /// stream ends if it stops being able to.
+    func changeSignals() -> AsyncStream<Void>?
+    /// ID and title of the focused window, much cheaper than a full query.
+    @concurrent func getFocusedWindowTitle() async -> (id: Int, title: String)?
+}
+
+nonisolated extension SpacesProvider {
+    func changeSignals() -> AsyncStream<Void>? { nil }
+    @concurrent func getFocusedWindowTitle() async -> (id: Int, title: String)? {
+        nil
+    }
 }
 
 nonisolated struct AnyWindow: Identifiable, Equatable, Sendable {
@@ -40,6 +53,17 @@ nonisolated struct AnyWindow: Identifiable, Equatable, Sendable {
         self.title = window.title
         self.appName = window.appName
         self.isFocused = window.isFocused
+    }
+
+    private init(id: Int, title: String, appName: String?, isFocused: Bool) {
+        self.id = id
+        self.title = title
+        self.appName = appName
+        self.isFocused = isFocused
+    }
+
+    func withTitle(_ title: String) -> AnyWindow {
+        AnyWindow(id: id, title: title, appName: appName, isFocused: isFocused)
     }
 }
 

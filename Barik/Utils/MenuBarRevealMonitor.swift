@@ -23,7 +23,7 @@ final class MenuBarRevealMonitor {
     /// is noticed even if the cursor stops moving.
     private var hidePollTimer: Timer?
     /// Slower always-on check for reveals that don't come from the cursor.
-    private var revealPollTimer: Timer?
+    private var revealTickerToken: UUID?
     /// When the cursor last touched the top edge of each display.
     private var lastEdgeHit: [String: Date] = [:]
     /// How long after touching the top edge the cursor's position may keep a
@@ -49,9 +49,8 @@ final class MenuBarRevealMonitor {
             MainActor.assumeIsolated { self?.update() }
             return event
         }
-        revealPollTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) {
-            [weak self] _ in
-            MainActor.assumeIsolated { self?.update(checkWindows: true) }
+        revealTickerToken = WindowListTicker.shared.add { [weak self] windows in
+            self?.update(windows: windows)
         }
     }
 
@@ -62,19 +61,26 @@ final class MenuBarRevealMonitor {
         localMonitor = nil
         hidePollTimer?.invalidate()
         hidePollTimer = nil
-        revealPollTimer?.invalidate()
-        revealPollTimer = nil
+        if let revealTickerToken {
+            WindowListTicker.shared.remove(revealTickerToken)
+        }
+        revealTickerToken = nil
     }
 
     /// - Parameter checkWindows: query the window list even when nothing is
     ///   revealed. Mouse moves arrive far too often for that, so they only do
     ///   it while something is revealed; the timers always do.
-    private func update(checkWindows: Bool = false) {
+    /// - Parameter windows: an already fetched window list to use instead.
+    private func update(
+        checkWindows: Bool = false, windows: WindowListTicker.WindowInfo? = nil
+    ) {
         let location = NSEvent.mouseLocation
         var revealed = Set<String>()
         let visibleMenuBars =
-            checkWindows || !revealedKeys.isEmpty
-            ? Self.visibleSystemMenuBarKeys() : []
+            windows != nil || checkWindows || !revealedKeys.isEmpty
+            ? Self.visibleSystemMenuBarKeys(
+                in: windows ?? WindowListTicker.onScreenWindows() ?? [])
+            : []
 
         for screen in NSScreen.screens where Self.menuBarAutoHides(on: screen) {
             let frame = screen.frame
@@ -128,12 +134,9 @@ final class MenuBarRevealMonitor {
     /// is parked just above it and reported as off screen; while shown it
     /// overlaps the display's top edge. Only owner, level and bounds are read,
     /// which needs no Screen Recording permission.
-    private static func visibleSystemMenuBarKeys() -> Set<String> {
-        guard
-            let windows = CGWindowListCopyWindowInfo(
-                [.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]
-        else { return [] }
-
+    private static func visibleSystemMenuBarKeys(
+        in windows: WindowListTicker.WindowInfo
+    ) -> Set<String> {
         let menuLevel = Int(CGWindowLevelForKey(.mainMenuWindow))
         let menuBarRects: [CGRect] = windows.compactMap { window in
             guard (window[kCGWindowLayer as String] as? Int) == menuLevel,
