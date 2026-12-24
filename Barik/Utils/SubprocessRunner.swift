@@ -147,6 +147,47 @@ nonisolated enum SubprocessRunner {
             }
         }
     }
+
+    /// Launches a long-running command and yields whenever it prints
+    /// something. The stream ends when the command exits, and the command is
+    /// terminated when the stream is dropped.
+    ///
+    /// Doesn't count towards `concurrencyLimit`: such a command would hold its
+    /// slot forever.
+    static func outputSignals(
+        executable: String, arguments: [String]
+    ) -> AsyncStream<Void> {
+        AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: executable)
+            process.arguments = arguments
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = FileHandle.nullDevice
+            process.standardInput = FileHandle.nullDevice
+
+            pipe.fileHandleForReading.readabilityHandler = { handle in
+                if handle.availableData.isEmpty {
+                    handle.readabilityHandler = nil
+                    continuation.finish()
+                } else {
+                    continuation.yield()
+                }
+            }
+            continuation.onTermination = { _ in
+                if process.isRunning { process.terminate() }
+            }
+            do {
+                try process.run()
+            } catch {
+                logger.error(
+                    "Failed to launch \(executable, privacy: .public): \(error.localizedDescription, privacy: .public)"
+                )
+                pipe.fileHandleForReading.readabilityHandler = nil
+                continuation.finish()
+            }
+        }
+    }
 }
 
 /// Thread-safe Data accumulator. `readabilityHandler` callbacks fire on Foundation-owned threads.
