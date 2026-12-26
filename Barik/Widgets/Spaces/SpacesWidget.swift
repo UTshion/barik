@@ -4,9 +4,8 @@ struct SpacesWidget: View {
     @EnvironmentObject var configProvider: ConfigProvider
     @State private var viewModel = SpacesViewModel()
 
-    private var showProfileBadge: Bool {
-        configProvider.config["window"]?.dictionaryValue?["show-profile-badge"]?
-            .boolValue ?? false
+    private var usesProfileIcons: Bool {
+        !ProfileIcon.configured(in: configProvider.config).isEmpty
     }
 
     @ObservedObject var configManager = ConfigManager.shared
@@ -82,11 +81,11 @@ struct SpacesWidget: View {
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
         .onChange(of: viewModel.spaces) { _, spaces in
-            guard showProfileBadge else { return }
+            guard usesProfileIcons else { return }
             Task { await VivaldiProfiles.shared.refresh(for: spaces) }
         }
-        .task(id: showProfileBadge) {
-            guard showProfileBadge else {
+        .task(id: usesProfileIcons) {
+            guard usesProfileIcons else {
                 VivaldiProfiles.shared.clear()
                 return
             }
@@ -220,6 +219,7 @@ private struct WindowDragHandlers {
 
 /// The icon that follows the pointer while a window is dragged.
 private struct WindowDragGhost: View {
+    @EnvironmentObject var configProvider: ConfigProvider
     let window: AnyWindow
 
     @Environment(\.barikWidgetHeight) private var widgetHeight
@@ -228,7 +228,8 @@ private struct WindowDragGhost: View {
         let size = min(21, widgetHeight - 5)
         Group {
             if let appName = window.appName,
-                let icon = IconCache.shared.icon(for: appName)
+                let icon = ProfileIcon.icon(
+                    for: window, appName: appName, config: configProvider.config)
             {
                 Image(nsImage: icon).resizable()
             } else {
@@ -236,7 +237,6 @@ private struct WindowDragGhost: View {
             }
         }
         .frame(width: size, height: size)
-        .modifier(ProfileBadgeModifier(windowId: window.id, iconSize: size))
         .scaleEffect(1.15)
         .shadow(color: .iconShadow, radius: 4)
     }
@@ -343,7 +343,8 @@ private struct WindowView: View {
         HStack {
             ZStack {
                 if let appName = window.appName,
-                    let icon = IconCache.shared.icon(for: appName)
+                    let icon = ProfileIcon.icon(
+                        for: window, appName: appName, config: configProvider.config)
                 {
                     Image(nsImage: icon)
                         .resizable()
@@ -358,7 +359,6 @@ private struct WindowView: View {
                         .frame(width: size, height: size)
                 }
             }
-            .modifier(ProfileBadgeModifier(windowId: window.id, iconSize: size))
             .opacity(spaceIsFocused && !window.isFocused ? 0.5 : 1)
             .transition(.blurReplace)
 

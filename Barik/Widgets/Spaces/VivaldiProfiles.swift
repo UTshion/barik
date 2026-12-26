@@ -1,9 +1,8 @@
 import AppKit
 import ApplicationServices
 import Observation
-import SwiftUI
 
-/// Tells Vivaldi's profiles apart, so that their windows can get a badge.
+/// Tells Vivaldi's profiles apart, so that their windows can get their own icon.
 ///
 /// All profiles run in one process, share one icon and don't appear in window
 /// titles. The only per-window hint is the profile button in Vivaldi's toolbar,
@@ -13,23 +12,14 @@ import SwiftUI
 final class VivaldiProfiles {
     static let shared = VivaldiProfiles()
 
-    struct Badge: Equatable {
-        let label: String
-        let color: Color
-    }
+    /// Profile names by window ID.
+    private(set) var profileByWindow: [Int: String] = [:]
 
-    private(set) var badges: [Int: Badge] = [:]
-
-    @ObservationIgnored private var profileByWindow: [Int: String] = [:]
     @ObservationIgnored private var isLoading = false
     @ObservationIgnored private var didRequestAccess = false
 
     private static let bundleId = "com.vivaldi.Vivaldi"
     private static let appName = "Vivaldi"
-    private static let knownProfilesKey = "vivaldiKnownProfiles"
-    private static let colors: [Color] = [
-        .blue, .orange, .green, .pink, .purple, .teal,
-    ]
 
     private init() {}
 
@@ -54,15 +44,15 @@ final class VivaldiProfiles {
 
         // Keep earlier results: a window can be temporarily unreadable, e.g.
         // while its toolbar is hidden.
-        profileByWindow = profileByWindow.filter { windowIds.contains($0.key) }
+        let updated = profileByWindow.filter { windowIds.contains($0.key) }
             .merging(found.filter { windowIds.contains($0.key) }) { $1 }
-        updateBadges()
+        // Avoid invalidating views when nothing changed.
+        if updated != profileByWindow { profileByWindow = updated }
         return windowIds.allSatisfy { profileByWindow[$0] != nil }
     }
 
     func clear() {
-        profileByWindow = [:]
-        if !badges.isEmpty { badges = [:] }
+        if !profileByWindow.isEmpty { profileByWindow = [:] }
     }
 
     private func requestAccessIfNeeded() -> Bool {
@@ -72,41 +62,6 @@ final class VivaldiProfiles {
         didRequestAccess = true
         return AXIsProcessTrustedWithOptions(
             ["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-    }
-
-    private func updateBadges() {
-        // Remembered in the order they were first seen, so that a profile keeps
-        // its color no matter which other profiles are open.
-        let defaults = UserDefaults.standard
-        var known = defaults.stringArray(forKey: Self.knownProfilesKey) ?? []
-        let new = Set(profileByWindow.values).subtracting(known).sorted()
-        if !new.isEmpty {
-            known += new
-            defaults.set(known, forKey: Self.knownProfilesKey)
-        }
-
-        var updated: [Int: Badge] = [:]
-        // With a single profile there is nothing to tell apart.
-        if known.count > 1 {
-            for (window, profile) in profileByWindow {
-                guard let index = known.firstIndex(of: profile) else { continue }
-                updated[window] = Badge(
-                    label: Self.label(for: profile, among: known),
-                    color: Self.colors[index % Self.colors.count])
-            }
-        }
-        if updated != badges { badges = updated }
-    }
-
-    /// The first letter in which the profile names differ ("Shion" and
-    /// "ShionWork" become "S" and "W").
-    private static func label(for profile: String, among known: [String]) -> String {
-        let prefix = known.dropFirst().reduce(known.first ?? "") {
-            $0.commonPrefix(with: $1)
-        }
-        let rest = profile.dropFirst(prefix.count)
-            .first { $0.isLetter || $0.isNumber }
-        return (rest ?? profile.first).map { String($0).uppercased() } ?? ""
     }
 
     // MARK: - Accessibility
@@ -159,24 +114,3 @@ final class VivaldiProfiles {
 private nonisolated func _AXUIElementGetWindow(
     _ element: AXUIElement, _ id: UnsafeMutablePointer<CGWindowID>
 ) -> AXError
-
-/// Overlays the profile badge on a window's icon, if it has one.
-struct ProfileBadgeModifier: ViewModifier {
-    let windowId: Int
-    let iconSize: CGFloat
-
-    func body(content: Content) -> some View {
-        content.overlay(alignment: .bottomTrailing) {
-            if let badge = VivaldiProfiles.shared.badges[windowId] {
-                let size = iconSize * 0.55
-                Text(badge.label)
-                    .font(.system(size: size * 0.8, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .frame(width: size, height: size)
-                    .background(badge.color, in: Circle())
-                    .overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 0.5))
-                    .offset(x: 1, y: 1)
-            }
-        }
-    }
-}
