@@ -92,11 +92,16 @@ displayed = [ # widgets on menu bar
 space.show-key = true        # show space number (or character, if you use AeroSpace)
 window.show-title = true
 window.title.max-length = 50
-window.show-profile-badge = false # tell Vivaldi profiles apart with a badge on the icon (needs the Accessibility permission)
 
 # A list of applications that will always be displayed by application name.
 # Other applications will show the window title if there is more than one window.
 window.title.always-display-app-name-for = ["Mail", "Chrome", "Arc"]
+
+# Give the windows of a Vivaldi profile their own icon (needs the Accessibility permission).
+# "Work" is the name shown by the profile button in Vivaldi's toolbar. Other profiles keep the normal icon.
+# window.profile-icons.Work.style = "colors"                # "colors" (default): recolor the app icon, "image": show an image instead
+# window.profile-icons.Work.colors = ["#0A84FF", "#30D158"] # one color, or several for a gradient from top left to bottom right
+# window.profile-icons.Work.image = "~/Pictures/logo.png"   # drawn on a white tile
 
 [widgets.default.nowplaying.popup]
 view-variant = "horizontal"
