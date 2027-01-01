@@ -8,7 +8,7 @@ struct UpdateBannerWidget: View {
     var body: some View {
         if updater.updateAvailable {
             Button(action: handleUpdate) {
-                Text(isUpdating ? "Updating" : "Update")
+                Text(isUpdating ? L("Updating") : L("Update"))
                     .fontWeight(.semibold)
             }
             .buttonStyle(BannerButtonStyle(color: .blue))

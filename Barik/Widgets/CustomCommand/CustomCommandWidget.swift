@@ -31,7 +31,7 @@ struct CustomCommandWidget: View {
     var body: some View {
         Group {
             if let error = error {
-                Text("Error: \(error)")
+                Text(L("Error: \(error)"))
                     .foregroundColor(.red)
                     .font(.system(size: 11))
             } else if !output.isEmpty {

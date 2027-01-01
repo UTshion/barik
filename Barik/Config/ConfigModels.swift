@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootToml: Decodable {
     var theme: String?
+    var language: String?
     var yabai: YabaiConfig?
     var aerospace: AerospaceConfig?
     var experimental: ExperimentalConfig?
@@ -10,6 +11,7 @@ struct RootToml: Decodable {
 
     init() {
         self.theme = nil
+        self.language = nil
         self.yabai = nil
         self.aerospace = nil
         self.widgets = WidgetsSection(displayed: [], others: [:])
@@ -25,6 +27,11 @@ struct Config {
 
     var theme: String {
         rootToml.theme ?? "light"
+    }
+
+    /// "auto", or the code of a language Barik is translated into, such as "ja" or "en".
+    var language: String {
+        rootToml.language ?? "auto"
     }
     
     var yabai: YabaiConfig {

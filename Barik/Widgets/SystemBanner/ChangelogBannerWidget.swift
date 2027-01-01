@@ -11,7 +11,7 @@ struct ChangelogBannerWidget: View {
             }
         }) {
             HStack(alignment: .center) {
-                Text("What's new")
+                Text(L("What's new"))
                     .fontWeight(.semibold)
                 Image(systemName: "xmark.circle.fill")
                     .onTapGesture {

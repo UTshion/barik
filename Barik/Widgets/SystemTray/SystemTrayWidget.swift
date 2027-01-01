@@ -18,7 +18,7 @@ struct SystemTrayWidget: View {
                         .font(.system(size: 12))
                 }
                 .buttonStyle(.plain)
-                .help("Barik needs Accessibility access to show menu bar items")
+                .help(L("Barik needs Accessibility access to show menu bar items"))
             } else {
                 ForEach(viewModel.trayItems.prefix(maxInlineItems)) { item in
                     Button {

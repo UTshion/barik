@@ -110,7 +110,7 @@ final class AudioViewModel {
         var outputs: [AudioDevice] = []
         var inputs: [AudioDevice] = []
         for id in ids {
-            let name = CoreAudioHelpers.deviceName(id) ?? "Unknown"
+            let name = CoreAudioHelpers.deviceName(id) ?? L("Unknown")
             let uid = CoreAudioHelpers.deviceUID(id) ?? "id-\(id)"
             if CoreAudioHelpers.deviceHasStreams(id, scope: .output) {
                 outputs.append(
