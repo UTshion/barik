@@ -82,7 +82,7 @@ struct CalendarVerticalPopup: View {
             
             Group {
                 if calendarManager.todaysEvents.isEmpty && calendarManager.tomorrowsEvents.isEmpty {
-                    Text(NSLocalizedString("EMPTY_EVENTS", comment: ""))
+                    Text(L("EMPTY_EVENTS"))
                         .frame(maxWidth: .infinity, alignment: .center)
                         .font(.callout)
                         .padding(.top, 3)
@@ -126,7 +126,7 @@ struct CalendarHorizontalPopup: View {
             
             Group {
                 if calendarManager.todaysEvents.isEmpty && calendarManager.tomorrowsEvents.isEmpty {
-                    Text(NSLocalizedString("EMPTY_EVENTS", comment: ""))
+                    Text(L("EMPTY_EVENTS"))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .font(.callout)
                 }
@@ -147,7 +147,8 @@ struct CalendarHorizontalPopup: View {
 
 private var currentMonthYear: String {
     let formatter = DateFormatter()
-    formatter.dateFormat = "LLLL yyyy"
+    formatter.locale = AppLanguage.locale
+    formatter.dateFormat = AppLanguage.isJapanese ? "yyyy年M月" : "LLLL yyyy"
     return formatter.string(from: Date()).capitalized
 }
 
@@ -190,7 +191,11 @@ private var weeks: [[Int?]] {
 
 private struct WeekdayHeaderView: View {
     var body: some View {
-        let calendar = Calendar.current
+        let calendar = {
+            var calendar = Calendar.current
+            calendar.locale = AppLanguage.locale
+            return calendar
+        }()
         let weekdaySymbols = calendar.shortWeekdaySymbols
         let firstWeekdayIndex = calendar.firstWeekday - 1
         let reordered = Array(
@@ -289,10 +294,10 @@ private struct EventListView: View {
         if !todaysEvents.isEmpty || !tomorrowsEvents.isEmpty {
             VStack(spacing: 10) {
                 eventSection(
-                    title: NSLocalizedString("TODAY", comment: "").uppercased(),
+                    title: L("TODAY").uppercased(),
                     events: todaysEvents)
                 eventSection(
-                    title: NSLocalizedString("TOMORROW", comment: "")
+                    title: L("TOMORROW")
                         .uppercased(), events: tomorrowsEvents)
             }
         }
@@ -346,12 +351,13 @@ private struct EventRow: View {
         var text = ""
         if !event.isAllDay {
             let formatter = DateFormatter()
+            formatter.locale = AppLanguage.locale
             formatter.setLocalizedDateFormatFromTemplate("j:mm")
             text += formatter.string(from: event.startDate).replacing(":00", with: "")
             text += " — "
             text += formatter.string(from: event.endDate).replacing(":00", with: "")
         } else {
-            return NSLocalizedString("ALL_DAY", comment: "")
+            return L("ALL_DAY")
         }
         return text
     }

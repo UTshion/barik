@@ -88,7 +88,7 @@ struct TimeWidget_Previews: PreviewProvider {
 }
 
 /// `DateFormatter` creation is costly; the bar re-renders the clock every
-/// second, so formatters are cached per template/time zone.
+/// second, so formatters are cached per template/time zone/language.
 @MainActor
 private enum DateFormatterCache {
     private static var cache: [String: DateFormatter] = [:]
@@ -96,9 +96,11 @@ private enum DateFormatterCache {
     static func formatter(template: String, timeZone: String?)
         -> DateFormatter
     {
-        let key = "\(template)|\(timeZone ?? "")|\(TimeZone.current.identifier)"
+        let locale = AppLanguage.locale
+        let key = "\(template)|\(timeZone ?? "")|\(TimeZone.current.identifier)|\(locale.identifier)"
         if let cached = cache[key] { return cached }
         let formatter = DateFormatter()
+        formatter.locale = locale
         formatter.setLocalizedDateFormatFromTemplate(template)
         formatter.timeZone =
             timeZone.flatMap(TimeZone.init(identifier:)) ?? .current

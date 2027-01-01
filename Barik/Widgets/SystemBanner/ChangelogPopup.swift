@@ -2,7 +2,7 @@ import MarkdownUI
 import SwiftUI
 
 struct ChangelogPopup: View {
-    @State private var changelogText: String = "Loading..."
+    @State private var changelogText: String = L("Loading...")
 
     private var bundleVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
@@ -11,7 +11,7 @@ struct ChangelogPopup: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("v\(bundleVersion) Changelog")
+            Text(L("v\(bundleVersion) Changelog"))
                 .padding(15)
                 .font(.system(size: 14))
                 .fontWeight(.medium)
@@ -48,7 +48,7 @@ struct ChangelogPopup: View {
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             guard let fullChangelog = String(data: data, encoding: .utf8) else {
-                updateChangelogText("Failed to load CHANGELOG.")
+                updateChangelogText(L("Failed to load CHANGELOG."))
                 return
             }
 
@@ -56,12 +56,12 @@ struct ChangelogPopup: View {
                 forVersion: bundleVersion, from: fullChangelog)
             let displayText =
                 extractedSection.isEmpty
-                ? "Changelog for v\(bundleVersion) not found"
+                ? L("Changelog for v\(bundleVersion) not found")
                 : extractedSection
 
             updateChangelogText(displayText)
         } catch {
-            updateChangelogText("Failed to load CHANGELOG.")
+            updateChangelogText(L("Failed to load CHANGELOG."))
         }
     }
 

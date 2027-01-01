@@ -310,10 +310,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
+        fillStatusMenu(menu)
+        menu.delegate = self
+        self.statusMenu = menu
+        return menu
+    }
+
+    private func fillStatusMenu(_ menu: NSMenu) {
+        menu.removeAllItems()
 
         let displaysItem = NSMenuItem(
-            title: "Displays", action: nil, keyEquivalent: "")
-        let displaysSubmenu = NSMenu(title: "Displays")
+            title: L("Displays"), action: nil, keyEquivalent: "")
+        let displaysSubmenu = NSMenu(title: L("Displays"))
         displaysSubmenu.delegate = self
         displaysItem.submenu = displaysSubmenu
         self.displaysMenu = displaysSubmenu
@@ -322,7 +330,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         let loginItem = NSMenuItem(
-            title: "Launch at Login", action: #selector(toggleLaunchAtLogin),
+            title: L("Launch at Login"), action: #selector(toggleLaunchAtLogin),
             keyEquivalent: "")
         loginItem.target = self
         menu.addItem(loginItem)
@@ -331,26 +339,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         let restartItem = NSMenuItem(
-            title: "Restart Barik", action: #selector(restartBarik),
+            title: L("Restart Barik"), action: #selector(restartBarik),
             keyEquivalent: "r")
         restartItem.target = self
         menu.addItem(restartItem)
 
         let quitItem = NSMenuItem(
-            title: "Quit Barik", action: #selector(quitBarik),
+            title: L("Quit Barik"), action: #selector(quitBarik),
             keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
-
-        menu.delegate = self
-        self.statusMenu = menu
-        return menu
     }
 
-    /// Rebuilds the Displays submenu each time it opens so it reflects the
-    /// currently connected screens and the active selection.
+    /// Rebuilds a menu each time it opens: the status menu for the language in
+    /// the config, the Displays submenu so it reflects the currently connected
+    /// screens and the active selection.
     func menuNeedsUpdate(_ menu: NSMenu) {
         if menu === statusMenu {
+            fillStatusMenu(menu)
             loginMenuItem?.state = LoginItem.isEnabled ? .on : .off
             return
         }
@@ -360,14 +366,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let store = DisplaySelectionStore.shared
 
         let allItem = NSMenuItem(
-            title: "All Displays", action: #selector(selectAllDisplays),
+            title: L("All Displays"), action: #selector(selectAllDisplays),
             keyEquivalent: "")
         allItem.target = self
         allItem.state = store.mode == .all ? .on : .off
         menu.addItem(allItem)
 
         let mainItem = NSMenuItem(
-            title: "Main Display Only", action: #selector(selectMainDisplay),
+            title: L("Main Display Only"), action: #selector(selectMainDisplay),
             keyEquivalent: "")
         mainItem.target = self
         mainItem.state = store.mode == .main ? .on : .off
@@ -413,10 +419,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showFatalConfigError(message: String) {
         let alert = NSAlert()
-        alert.messageText = "Configuration Error"
-        alert.informativeText = "\(message)\n\nPlease double check ~/.barik-config.toml and try again."
+        alert.messageText = L("Configuration Error")
+        alert.informativeText = "\(message)\n\n" + L("Please double check ~/.barik-config.toml and try again.")
         alert.alertStyle = .critical
-        alert.addButton(withTitle: "Quit")
+        alert.addButton(withTitle: L("Quit"))
 
         alert.runModal()
         NSApplication.shared.terminate(nil)

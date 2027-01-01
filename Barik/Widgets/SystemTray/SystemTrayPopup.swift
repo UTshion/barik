@@ -9,13 +9,13 @@ struct SystemTrayPopup: View {
             HStack {
                 Image(systemName: "menubar.rectangle")
                     .foregroundColor(.white)
-                Text("システムトレイ")
+                Text(L("System tray"))
                     .foregroundColor(.white)
                     .font(.headline)
             }
             
             if viewModel.trayItems.isEmpty {
-                Text("表示中のアプリケーションはありません")
+                Text(L("No apps to show"))
                     .foregroundColor(.white.opacity(0.6))
                     .font(.subheadline)
                     .padding(.vertical, 20)

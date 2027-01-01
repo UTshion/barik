@@ -31,7 +31,7 @@ final class ConfigManager: ObservableObject {
                 try createDefaultConfig(at: path1)
                 chosenPath = path1
             } catch {
-                initError = "Error creating default config: \(error.localizedDescription)"
+                initError = L("Error creating default config: \(error.localizedDescription)")
                 print("Error when creating default config:", error)
                 return
             }
@@ -50,10 +50,13 @@ final class ConfigManager: ObservableObject {
             let decoder = TOMLDecoder()
             let rootToml = try decoder.decode(RootToml.self, from: content)
             DispatchQueue.main.async {
-                self.config = Config(rootToml: rootToml)
+                let config = Config(rootToml: rootToml)
+                // First, so the views that the new config redraws use it.
+                AppLanguage.setting = config.language
+                self.config = config
             }
         } catch {
-            initError = "Error parsing TOML file: \(error.localizedDescription)"
+            initError = L("Error parsing TOML file: \(error.localizedDescription)")
             print("Error when parsing TOML file:", error)
         }
     }
@@ -67,6 +70,7 @@ final class ConfigManager: ObservableObject {
             # aerospace.path = ...
             
             theme = "system" # system, light, dark
+            language = "auto" # auto (the language of macOS), ja, en, ...
 
             [widgets]
             displayed = [ # widgets on menu bar

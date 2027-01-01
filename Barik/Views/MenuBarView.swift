@@ -79,14 +79,14 @@ struct MenuBarView: View {
     private var barikContextMenu: some View {
         let store = DisplaySelectionStore.shared
 
-        Menu("Displays") {
+        Menu(L("Displays")) {
             Toggle(
-                "All Displays",
+                L("All Displays"),
                 isOn: Binding(
                     get: { store.mode == .all },
                     set: { if $0 { store.mode = .all } }))
             Toggle(
-                "Main Display Only",
+                L("Main Display Only"),
                 isOn: Binding(
                     get: { store.mode == .main },
                     set: { if $0 { store.mode = .main } }))
@@ -105,15 +105,15 @@ struct MenuBarView: View {
         Divider()
 
         Toggle(
-            "Launch at Login",
+            L("Launch at Login"),
             isOn: Binding(
                 get: { LoginItem.isEnabled },
                 set: { LoginItem.setEnabled($0) }))
 
         Divider()
 
-        Button("Restart Barik") { BarikAppControl.restart() }
-        Button("Quit Barik") { BarikAppControl.quit() }
+        Button(L("Restart Barik")) { BarikAppControl.restart() }
+        Button(L("Quit Barik")) { BarikAppControl.quit() }
     }
 
     @ViewBuilder

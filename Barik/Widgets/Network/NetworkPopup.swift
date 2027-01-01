@@ -9,7 +9,7 @@ struct NetworkPopup: View {
             if viewModel.wifiState != .notSupported {
                 HStack(spacing: 8) {
                     wifiIcon
-                    Text(viewModel.ssid)
+                    Text(networkName)
                         .foregroundColor(.white)
                         .font(.headline)
                 }
@@ -19,11 +19,11 @@ struct NetworkPopup: View {
                 {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(
-                            "Signal strength: \(viewModel.wifiSignalStrength.rawValue)"
+                            L("Signal strength: \(viewModel.wifiSignalStrength.label)")
                         )
-                        Text("RSSI: \(viewModel.rssi)")
-                        Text("Noise: \(viewModel.noise)")
-                        Text("Channel: \(viewModel.channel)")
+                        Text(L("RSSI: \(viewModel.rssi)"))
+                        Text(L("Noise: \(viewModel.noise)"))
+                        Text(L("Channel: \(viewModel.channel)"))
                     }
                     .font(.subheadline)
                 }
@@ -33,7 +33,7 @@ struct NetworkPopup: View {
             if viewModel.ethernetState != .notSupported {
                 HStack(spacing: 8) {
                     ethernetIcon
-                    Text("Ethernet: \(viewModel.ethernetState.rawValue)")
+                    Text(L("Ethernet: \(viewModel.ethernetState.label)"))
                         .foregroundColor(.white)
                         .font(.headline)
                 }
@@ -41,6 +41,15 @@ struct NetworkPopup: View {
         }
         .padding(25)
         .background(Color.black)
+    }
+
+    /// The name of the network, or why there is none.
+    private var networkName: String {
+        switch viewModel.ssid {
+        case "Not connected": L("Not connected")
+        case "No interface": L("No interface")
+        default: viewModel.ssid
+        }
     }
 
     /// Chooses the Wi‑Fi icon based on the status and connection availability.
@@ -124,6 +133,30 @@ struct NetworkPopup: View {
                 .padding(8)
                 .background(Color.gray.opacity(0.8))
                 .clipShape(Circle())
+        }
+    }
+}
+
+extension NetworkState {
+    fileprivate var label: String {
+        switch self {
+        case .connected: L("Connected")
+        case .connectedWithoutInternet: L("No Internet")
+        case .connecting: L("Connecting")
+        case .disconnected: L("Disconnected")
+        case .disabled: L("Disabled")
+        case .notSupported: L("Not Supported")
+        }
+    }
+}
+
+extension WifiSignalStrength {
+    fileprivate var label: String {
+        switch self {
+        case .low: L("Low")
+        case .medium: L("Medium")
+        case .high: L("High")
+        case .unknown: L("Unknown")
         }
     }
 }

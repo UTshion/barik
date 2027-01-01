@@ -27,7 +27,7 @@ struct UsagePopup: View {
 
     private var header: some View {
         HStack {
-            Text("Usage")
+            Text(L("Usage"))
                 .font(.title3.bold())
                 .foregroundStyle(.white)
             Spacer()
@@ -46,7 +46,7 @@ struct UsagePopup: View {
             }
             .buttonStyle(.plain)
             .disabled(viewModel.isRefreshing)
-            .help("Refresh usage")
+            .help(L("Refresh usage"))
         }
     }
 
@@ -77,16 +77,16 @@ struct UsagePopup: View {
             switch snapshot.status {
             case .ok:
                 if snapshot.windows.isEmpty {
-                    statusText("No usage data")
+                    statusText(L("No usage data"))
                 } else {
                     ForEach(snapshot.windows) { window in
                         windowRow(window)
                     }
                 }
             case .loading:
-                statusText("Loading usage…")
+                statusText(L("Loading usage…"))
             case .notSignedIn:
-                statusText("Not signed in")
+                statusText(L("Not signed in"))
             case .error(let message):
                 statusText(message)
             }
@@ -121,7 +121,7 @@ struct UsagePopup: View {
             .frame(height: 6)
 
             if let reset = window.resetsAt {
-                Text("Resets \(Self.resetString(reset))")
+                Text(L("Resets \(Self.resetString(reset))"))
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.45))
             }
@@ -138,15 +138,18 @@ struct UsagePopup: View {
     private static func resetString(_ date: Date) -> String {
         let calendar = Calendar.current
         let timeFormatter = DateFormatter()
+        timeFormatter.locale = AppLanguage.locale
+        let time = AppLanguage.isJapanese ? "H:mm" : "h:mm a"
         timeFormatter.dateFormat =
-            calendar.isDateInToday(date) ? "h:mm a" : "EEE h:mm a"
+            calendar.isDateInToday(date) ? time : "EEE \(time)"
         let base = timeFormatter.string(from: date)
 
         let remaining = date.timeIntervalSinceNow
         guard remaining > 0 else { return base }
         let hours = Int(remaining) / 3600
         let minutes = (Int(remaining) % 3600) / 60
-        let relative = hours > 0 ? "in \(hours)h \(minutes)m" : "in \(minutes)m"
+        let relative = hours > 0
+            ? L("in \(hours)h \(minutes)m") : L("in \(minutes)m")
         return "\(base) (\(relative))"
     }
 }

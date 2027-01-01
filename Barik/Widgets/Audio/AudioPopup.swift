@@ -11,7 +11,7 @@ struct AudioPopup: View {
                 HStack {
                     Image(systemName: "speaker.wave.2.fill")
                         .foregroundColor(.white)
-                    Text("出力")
+                    Text(L("Output"))
                         .foregroundColor(.white)
                         .font(.headline)
                 }
@@ -19,7 +19,7 @@ struct AudioPopup: View {
                 // Volume Slider
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("音量")
+                        Text(L("Volume"))
                             .foregroundColor(.white.opacity(0.8))
                             .font(.subheadline)
                         Spacer()
@@ -54,7 +54,7 @@ struct AudioPopup: View {
                 // Output Device Selection
                 if !viewModel.outputDevices.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("出力デバイス")
+                        Text(L("Output device"))
                             .foregroundColor(.white.opacity(0.8))
                             .font(.subheadline)
                         
@@ -86,7 +86,7 @@ struct AudioPopup: View {
                 HStack {
                     Image(systemName: "mic.fill")
                         .foregroundColor(.white)
-                    Text("入力")
+                    Text(L("Input"))
                         .foregroundColor(.white)
                         .font(.headline)
                 }
@@ -95,7 +95,7 @@ struct AudioPopup: View {
                 if !viewModel.inputDevices.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("入力音量")
+                            Text(L("Input volume"))
                                 .foregroundColor(.white.opacity(0.8))
                                 .font(.subheadline)
                             Spacer()
@@ -117,7 +117,7 @@ struct AudioPopup: View {
                 // Input Device Selection
                 if !viewModel.inputDevices.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("入力デバイス")
+                        Text(L("Input device"))
                             .foregroundColor(.white.opacity(0.8))
                             .font(.subheadline)
                         
@@ -151,7 +151,7 @@ struct AudioPopup: View {
                 HStack {
                     Image(systemName: "gear")
                         .foregroundColor(.white)
-                    Text("システム環境設定を開く")
+                    Text(L("Open System Settings"))
                         .foregroundColor(.white)
                         .font(.subheadline)
                     Spacer()

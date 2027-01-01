@@ -172,13 +172,13 @@ private struct UsageResponse: Decodable {
         if let five = five_hour, let percent = five.percent {
             fallback.append(
                 UsageWindow(
-                    id: "session", title: "5-hour", usedPercent: percent,
+                    id: "session", title: L("5-hour"), usedPercent: percent,
                     resetsAt: five.resets_at?.date))
         }
         if let week = seven_day, let percent = week.percent {
             fallback.append(
                 UsageWindow(
-                    id: "weekly_all", title: "Weekly", usedPercent: percent,
+                    id: "weekly_all", title: L("Weekly"), usedPercent: percent,
                     resetsAt: week.resets_at?.date))
         }
         return fallback
@@ -193,12 +193,12 @@ private struct UsageResponse: Decodable {
     private static func title(kind: String?, model: String?) -> String {
         switch kind {
         case "session":
-            return "5-hour"
+            return L("5-hour")
         case "weekly_all":
-            return "Weekly"
+            return L("Weekly")
         case "weekly_scoped":
-            if let model, !model.isEmpty { return "Weekly · \(model)" }
-            return "Weekly (scoped)"
+            if let model, !model.isEmpty { return L("Weekly · \(model)") }
+            return L("Weekly (scoped)")
         default:
             let name = (kind ?? "Limit")
                 .replacingOccurrences(of: "_", with: " ")

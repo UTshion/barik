@@ -1,0 +1,22 @@
+# Builds every pull request and checks the texts in Japanese and English.
+name: Build
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Barik.app
+        run: |
+          xcodebuild -project Barik.xcodeproj -scheme Barik -configuration Debug \
+            -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- \
+            ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" build
+      - name: Check the texts
+        run: tests/language/run.sh "$(find "$RUNNER_TEMP/DerivedData" -name Barik.app -type d -print -quit)"

@@ -75,6 +75,7 @@ When you launch **barik** for the first time, it will create a `~/.barik-config.
 # aerospace.path = ...
 
 theme = "system" # system, light, dark
+language = "auto" # auto (the language of macOS), ja, en, ...
 
 [widgets]
 displayed = [ # widgets on menu bar
@@ -141,6 +142,14 @@ vertical-padding-ratio = 0.1 # free space above and below the widgets as a fract
 displayed = false                            # wrap widgets in their own background
 blur = 3                                     # background type: from 1 to 6 for blur intensity
 ```
+
+### Language
+
+**barik** is in the language of macOS. To pick one just for **barik**, set `language` in the config (`"ja"`, `"en"`), or choose it in **System Settings › General › Language & Region › Applications**; the config comes first. Japanese and English are complete. The other languages **barik** had before (`de`, `fr`, `zh-Hans`, ...) work too, with English where a text is not translated yet.
+
+The change shows as soon as the config is saved. Popups that are open show it the next time they open.
+
+*日本語：画面の言語は macOS に合わせます。barik だけ変えるときは、設定ファイルに `language = "ja"` または `"en"` と書いてください。*
 
 Currently, you can customize the order of widgets (time, indicators, etc.) and adjust some of their settings. Soon, you’ll also be able to add custom widgets and completely change **barik**'s appearance—making it almost unrecognizable (hello, r/unixporn!).
 
